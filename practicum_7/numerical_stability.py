@@ -48,18 +48,23 @@ class Polynomial(Evaluator):
         super().__init__(dtype, evaluation_method)
 
     def _eval_standard(self, x):
-
-        ##########################
-        ### PUT YOUR CODE HERE ###
-        ##########################
+        dtype = self.dtype
+        xd = dtype(x)
+        res = dtype(0.0)
+        for i, a in enumerate(self.coeffs):
+            res = res + a * (xd ** i)
+        return res
 
         pass
 
     def _eval_optimal(self, x):
 
-        ##########################
-        ### PUT YOUR CODE HERE ###
-        ##########################
+        dtype = self.dtype
+        xd = dtype(x)
+        res = dtype(0.0)
+        for a in self.coeffs[::-1]:
+            res = res * xd + a
+        return res
 
         pass
 
@@ -76,18 +81,30 @@ class SeriesSum(Evaluator):
         super().__init__(dtype, evaluation_method)
 
     def _eval_standard(self):
-
-        ##########################
-        ### PUT YOUR CODE HERE ###
-        ##########################
+        dtype = self.dtype
+        res = dtype(0.0)
+        one = dtype(1.0)
+        for i in range(1, self.max_i + 1):
+            res = res + one / dtype(i)
+        return res
 
         pass
 
     def _eval_optimal(self):
 
-        ##########################
-        ### PUT YOUR CODE HERE ###
-        ##########################
+        dtype = self.dtype
+        s = dtype(0.0)
+        c = dtype(0.0)
+        one = dtype(1.0)
+
+        for i in range(1, self.max_i + 1):
+            term = one / dtype(i)
+            y = term - c
+            t = s + y
+            c = (t - s) - y
+            s = t
+
+        return s
 
         pass
 

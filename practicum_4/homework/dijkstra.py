@@ -9,6 +9,8 @@ from practicum_4.dfs import GraphTraversal
 from src.plotting.graphs import plot_graph
 from src.common import AnyNxGraph
 
+from heapq import heappush, heappop
+
 
 class DijkstraAlgorithm(GraphTraversal):
     def __init__(self, G: AnyNxGraph) -> None:
@@ -25,12 +27,44 @@ class DijkstraAlgorithm(GraphTraversal):
         pass
 
     def run(self, node: Any) -> None:
+        G: AnyNxGraph = self.G
+        source: Any = node
 
-        ##########################
-        ### PUT YOUR CODE HERE ###
-        #########################
+        if source not in G:
+            return
 
-        pass
+        dist: dict[Any, float] = {v: float("inf") for v in G.nodes()}
+        prev: dict[Any, Any | None] = {v: None for v in G.nodes()}
+
+        dist[source] = 0.0
+
+        visited: set[Any] = set()
+
+        heap: list[tuple[float, Any]] = [(0.0, source)]
+
+        while heap:
+            cur_dist, v = heappop(heap)
+
+            if v in visited:
+                continue
+            visited.add(v)
+
+            path: list[Any] = []
+            cur: Any | None = v
+            while cur is not None:
+                path.append(cur)
+                cur = prev[cur]
+            path.reverse()
+
+            self.previsit(v, path=path)
+
+            for u, edge_data in G[v].items():
+                w = float(edge_data.get("weight", 1.0))
+                new_dist = cur_dist + w
+                if new_dist < dist[u]:
+                    dist[u] = new_dist
+                    prev[u] = v
+                    heappush(heap, (new_dist, u))
 
 
 if __name__ == "__main__":

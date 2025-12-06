@@ -12,18 +12,43 @@ from src.common import AnyNxGraph
 
 class PrimAlgorithm:
     def __init__(self, G: AnyNxGraph) -> None:
+        self.G = G
+        self.mst_edges: set[tuple[Any, Any]] = set()
 
-        ##########################
-        ### PUT YOUR CODE HERE ###
-        ##########################
-
-        pass
+    pass
 
     def run(self, node: Any) -> None:
 
-        ##########################
-        ### PUT YOUR CODE HERE ###
-        ##########################
+        G = self.G
+        if node not in G:
+            self.mst_edges = set()
+            return self.mst_edges
+
+        self.mst_edges = set()
+        visited: set[Any] = set()
+        start = node
+
+        visited.add(start)
+
+        heap: list[tuple[float, Any, Any]] = []
+        for v, data in G[start].items():
+            w = float(data.get("weight", 1.0))
+            heapq.heappush(heap, (w, start, v))
+
+        while heap and len(visited) < G.number_of_nodes():
+            w, u, v = heapq.heappop(heap)
+            if v in visited:
+                continue
+
+            self.mst_edges.add((u, v))
+            visited.add(v)
+
+            for to, data in G[v].items():
+                if to not in visited:
+                    wt = float(data.get("weight", 1.0))
+                    heapq.heappush(heap, (wt, v, to))
+
+        return self.mst_edges
 
         pass
 

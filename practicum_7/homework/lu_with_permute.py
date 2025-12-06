@@ -14,19 +14,66 @@ class LuSolverWithPermute(LinearSystemSolver):
 
     def solve(self, b: NDArrayFloat) -> NDArrayFloat:
 
-        ##########################
-        ### PUT YOUR CODE HERE ###
-        ##########################
+        dtype = self.dtype
+        A = self.A
+        n = A.shape[0]
+
+        b = b.astype(dtype)
+        L, U, P = self.L, self.U, self.P
+
+        b_perm = P @ b
+
+        y = np.zeros_like(b_perm, dtype=dtype)
+        for i in range(n):
+            s = dtype(0.0)
+            if i > 0:
+                s = np.dot(L[i, :i], y[:i])
+            y[i] = (b_perm[i] - s) / L[i, i]
+
+        x = np.zeros_like(y, dtype=dtype)
+        for i in range(n - 1, -1, -1):
+            s = dtype(0.0)
+            if i + 1 < n:
+                s = np.dot(U[i, i + 1:], x[i + 1:])
+            x[i] = (y[i] - s) / U[i, i]
+
+        return x
 
         pass
 
     def _decompose(self, permute: bool) -> tuple[NDArrayFloat, NDArrayFloat, NDArrayFloat]:
 
-        ##########################
-        ### PUT YOUR CODE HERE ###
-        ##########################
+        A = self.A.copy()
+        dtype = self.dtype
+        n = A.shape[0]
 
-        pass
+        U = A.astype(dtype).copy()
+        L = np.zeros_like(U, dtype=dtype)
+        P = np.eye(n, dtype=dtype)
+
+        for k in range(n):
+            if permute:
+                pivot = k + np.argmax(np.abs(U[k:, k]))
+                if U[pivot, k] == 0:
+                    raise ValueError("Matrix is singular to working precision")
+                if pivot != k:
+                    U[[k, pivot], :] = U[[pivot, k], :]
+                    P[[k, pivot], :] = P[[pivot, k], :]
+                    if k > 0:
+                        L[[k, pivot], :k] = L[[pivot, k], :k]
+            else:
+                if U[k, k] == 0:
+                    raise ValueError("Zero pivot encountered without pivoting")
+
+            L[k, k] = dtype(1.0)
+
+            for i in range(k + 1, n):
+                L[i, k] = U[i, k] / U[k, k]
+                U[i, k:] = U[i, k:] - L[i, k] * U[k, k:]
+
+        return L, U, P
+
+    pass
 
 
 def get_A_b(a_11: float, b_1: float) -> tuple[NDArrayFloat, NDArrayFloat]:
@@ -41,7 +88,7 @@ if __name__ == "__main__":
     b_1 = -16 + 10 ** (-p)  # add/remove 10**(-p) to check instability
     A, b = get_A_b(a_11, b_1)
 
-    solver = LuSolver(A, np.float64, permute=True)
+    solver = LuSolverWithPermute(A, np.float64, permute=True)
     x = solver.solve(b)
     assert np.all(np.isclose(x, [1, -7, 4])), f"The anwser {x} is not accurate enough"
 

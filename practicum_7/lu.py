@@ -23,17 +23,51 @@ class LuSolver(LinearSystemSolver):
 
     def solve(self, b: NDArrayFloat) -> NDArrayFloat:
 
-        ##########################
-        ### PUT YOUR CODE HERE ###
-        ##########################
+        dtype = self.dtype
+        A = self.A
+        n = A.shape[0]
+
+        b = b.astype(dtype)
+        L, U = self.L, self.U
+
+        y = np.zeros_like(b, dtype=dtype)
+        for i in range(n):
+            s = dtype(0.0)
+            if i > 0:
+                s = np.dot(L[i, :i], y[:i])
+            y[i] = (b[i] - s) / L[i, i]
+
+        x = np.zeros_like(b, dtype=dtype)
+        for i in range(n - 1, -1, -1):
+            s = dtype(0.0)
+            if i + 1 < n:
+                s = np.dot(U[i, i + 1:], x[i + 1:])
+            x[i] = (y[i] - s) / U[i, i]
+
+        return x
 
         pass
 
     def _decompose(self) -> tuple[NDArrayFloat, NDArrayFloat]:
 
-        ##########################
-        ### PUT YOUR CODE HERE ###
-        ##########################
+        A = self.A.copy()
+        dtype = self.dtype
+        n = A.shape[0]
+
+        L = np.zeros_like(A, dtype=dtype)
+        U = A.astype(dtype).copy()
+
+        for i in range(n):
+            L[i, i] = dtype(1.0)
+
+        for k in range(n - 1):
+            if U[k, k] == 0:
+                raise ValueError("Zero pivot encountered in LU decomposition without pivoting")
+            for i in range(k + 1, n):
+                L[i, k] = U[i, k] / U[k, k]
+                U[i, k:] = U[i, k:] - L[i, k] * U[k, k:]
+
+        return L, U
 
         pass
 

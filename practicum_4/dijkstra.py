@@ -27,9 +27,46 @@ class DijkstraAlgorithm(GraphTraversal):
 
     def run(self, node: Any) -> None:
 
-        ##########################
-        ### PUT YOUR CODE HERE ###
-        #########################
+        def run(self, node: Any) -> None:
+            G: AnyNxGraph = self.G
+            source: Any = node
+
+            if source not in G:
+                return
+
+            dist: dict[Any, float] = {v: float("inf") for v in G.nodes()}
+            prev: dict[Any, Any | None] = {v: None for v in G.nodes()}
+
+            dist[source] = 0.0
+
+            visited: set[Any] = set()
+
+            pq: PriorityQueue[tuple[float, Any]] = PriorityQueue()
+            pq.put((0.0, source))
+
+            while not pq.empty():
+                cur_dist, v = pq.get()
+
+                if v in visited:
+                    continue
+                visited.add(v)
+
+                path: list[Any] = []
+                cur: Any | None = v
+                while cur is not None:
+                    path.append(cur)
+                    cur = prev[cur]
+                path.reverse()
+
+                self.previsit(v, path=path)
+
+                for u, edge_data in G[v].items():
+                    w = float(edge_data.get("weight", 1.0))
+                    new_dist = cur_dist + w
+                    if new_dist < dist[u]:
+                        dist[u] = new_dist
+                        prev[u] = v
+                        pq.put((new_dist, u))
 
         pass
 

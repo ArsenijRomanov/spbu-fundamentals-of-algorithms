@@ -10,10 +10,8 @@ from src.common import AnyNxGraph
 
 class DisjointSets:
     def __init__(self) -> None:
-
-        ##########################
-        ### PUT YOUR CODE HERE ###
-        ##########################
+        self.parent: dict[Any, Any] = {}
+        self.rank: dict[Any, int] = {}
 
         pass
 
@@ -22,9 +20,8 @@ class DisjointSets:
         Creates a set of a single element
         """
 
-        ##########################
-        ### PUT YOUR CODE HERE ###
-        ##########################
+        self.parent[v] = v
+        self.rank[v] = 0
 
         pass
 
@@ -33,9 +30,16 @@ class DisjointSets:
         Finds the set containing v without using recursion
         """
 
-        ##########################
-        ### PUT YOUR CODE HERE ###
-        ##########################
+        root = v
+        while self.parent[root] != root:
+            root = self.parent[root]
+
+        while v != root:
+            p = self.parent[v]
+            self.parent[v] = root
+            v = p
+
+        return root
 
         pass
 
@@ -45,27 +49,52 @@ class DisjointSets:
         i.e. we hang the smaller tree under the larger one
         """
 
-        ##########################
-        ### PUT YOUR CODE HERE ###
-        ##########################
+        ru = self.find(u)
+        rv = self.find(v)
+        if ru == rv:
+            return
+
+        if self.rank[ru] < self.rank[rv]:
+            self.parent[ru] = rv
+        elif self.rank[ru] > self.rank[rv]:
+            self.parent[rv] = ru
+        else:
+            self.parent[rv] = ru
+            self.rank[ru] += 1
 
         pass
         
 
 class KruskalAlgorithm:
     def __init__(self, G: AnyNxGraph) -> None:
-
-        ##########################
-        ### PUT YOUR CODE HERE ###
-        ##########################
+        self.G = G
+        self.mst_edges: set[tuple[Any, Any]] = set()
 
         pass
 
     def run(self) -> set[tuple[Any, Any]]:
 
-        ##########################
-        ### PUT YOUR CODE HERE ###
-        ##########################
+        ds = DisjointSets()
+        G = self.G
+
+        for v in G.nodes():
+            ds.make_set(v)
+
+        edges = sorted(
+            G.edges(data=True),
+            key=lambda e: float(e[2].get("weight", 1.0))
+        )
+
+        self.mst_edges.clear()
+
+        for u, v, data in edges:
+            if ds.find(u) != ds.find(v):
+                self.mst_edges.add((u, v))
+                ds.union(u, v)
+                if len(self.mst_edges) == G.number_of_nodes() - 1:
+                    break
+
+        return self.mst_edges
 
         pass
 
